@@ -3,7 +3,7 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
-st.set_page_config(page_title="Quản Lý Điểm Sinh Viên", page_icon="🎓", layout="wide")
+st.set_page_config(page_title="Quản Lý Điểm Sinh Viên", layout="wide")
 st.title("QUẢN LÝ ĐIỂM SINH VIÊN")
 st.write("---")
 
