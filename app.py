@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -80,4 +81,5 @@ for b in bars:
 st.pyplot(fig)
 
 st.caption("Họ và tên: Nguyễn Thị Thanh Trúc - MSSV: 082308002069")
-  
+
+
