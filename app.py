@@ -81,5 +81,8 @@ for b in bars:
 st.pyplot(fig)
 
 st.caption("Họ và tên: Nguyễn Thị Thanh Trúc - MSSV: 082308002069")
+    
+
+
 
 
