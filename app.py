@@ -3,86 +3,79 @@ import streamlit as st
 import pandas as pd
 import matplotlib.pyplot as plt
 
-st.set_page_config(page_title="QUẢN LÍ ĐIỂM SINH VIÊN", layout="wide")
-st.title("QUẢN LÍ ĐIỂM SINH VIÊN")
+st.set_page_config(page_title="Quản Lý Điểm Sinh Viên", page_icon="🎓", layout="wide")
+st.title("QUẢN LÝ ĐIỂM SINH VIÊN")
+st.write("---")
 
-df = pd.DataFrame({
-    "Họ tên": ["Loan", "Diễm", "Anh", "Minh", "Dũng", "Anh", "Thư", "Thơ", "Như", "Hoàng"],
-    "Chuyên cần": [8.0, 8.0, 7.0, 9.5, 8.0, 6.0, 9.0, 7.5, 8.0, 9.5],
-    "Giữa kì": [7.5, 8.0, 6.5, 9.0, 7.0, 5.5, 8.5, 7.0, 7.5, 9.0],
-    "Cuối kì": [8.0, 8.5, 6.5, 9.0, 7.0, 6.0, 8.5, 7.0, 7.5, 9.5],
-})
-
-# Tính điểm tổng kết
-df["Tổng kết"] = (
-    df["Chuyên cần"] * 0.2
-    + df["Giữa kì"] * 0.3
-    + df["Cuối kì"] * 0.5
-).round(2)
-
-# Xếp loại sinh viên
-def xep_loai(d):
-    if d >= 8.5:
-        return "Giỏi"
-    if d >= 7.0:
-        return "Khá"
-    if d >= 5.0:
-        return "Trung bình"
-    return "Yếu"
-
-df["Xếp loại"] = df["Tổng kết"].apply(xep_loai)
-
-# Hiển thị bảng điểm
-st.dataframe(df, use_container_width=True, hide_index=True)
-
-# Thống kê điểm
-tb = df["Tổng kết"].mean()
-max_sv = df.loc[df["Tổng kết"].idxmax()]
-min_sv = df.loc[df["Tổng kết"].idxmin()]
-dat = (df["Tổng kết"] >= 5.0).sum()
-
-c1, c2, c3, c4 = st.columns(4)
-
-c1.metric("Điểm TB Lớp", f"{tb:.2f}")
-c2.metric("Cao nhất", f"{max_sv['Tổng kết']:.2f}", max_sv["Họ tên"])
-c3.metric("Thấp nhất", f"{min_sv['Tổng kết']:.2f}", min_sv["Họ tên"])
-c4.metric("Số SV đạt", f"{dat}/{len(df)}")
-
-# Chọn sinh viên
-ten = st.selectbox("Chọn sinh viên", df["Họ tên"])
-sv = df[df["Họ tên"] == ten].iloc[0]
-
-st.write(
-    f"Chuyên cần: {sv['Chuyên cần']} | Giữa kì: {sv['Giữa kì']} | "
-    f"Cuối kì: {sv['Cuối kì']} | Tổng kết: {sv['Tổng kết']} | "
-    f"Xếp loại: {sv['Xếp loại']}"
-)
-
-# Vẽ biểu đồ
-fig, ax = plt.subplots(figsize=(9, 5))
-
-bars = ax.barh(df["Họ tên"], df["Tổng kết"])
-
-ax.set_title("Điểm tổng kết 10 sinh viên")
-ax.set_xlabel("Điểm")
-ax.set_ylabel("Sinh viên")
-ax.set_xlim(0, 10.5)
-ax.invert_yaxis()
-
-for b in bars:
-    W = b.get_width()
-    ax.text(
-        W + 0.15,
-        b.get_y() + b.get_height()/2,
-        f"{W:.2f}",
-        va="center"
-    )
-
-st.pyplot(fig)
-
-st.caption("Họ và tên: Nguyễn Thị Thanh Trúc - MSSV: 082308002069")
+@st.cache_data
+def load_data():
+    data = {
+        'Ho_ten': ['Loan', 'Diễm', 'Anh', 'Minh', 'Dũng', 'Anh', 'Thư', 'Thơ', 'Như', 'Hoàng'],
+        'Chuyen_can': [8.0, 9.0, 7.0, 9.5, 8.0, 6.0, 9.0, 7.5, 8.0, 10.0],
+        'Giua_ky': [7.5, 8.0, 6.5, 9.0, 7.0, 5.5, 8.5, 7.0, 7.5, 9.0],
+        'Cuoi_ky': [8.0, 8.5, 6.5, 9.0, 7.0, 6.0, 8.5, 7.0, 7.5, 9.5]
+    }
+    df = pd.DataFrame(data)
+    df['Tong_ket'] = (df['Chuyen_can'] * 0.2 + df['Giua_ky'] * 0.3 + df['Cuoi_ky'] * 0.5).round(2)
     
+    def xep_loai(score):
+        if score >= 8.5:
+            return 'Giỏi'
+        elif score >= 7.0:
+            return 'Khá'
+        elif score >= 5.0:
+            return 'Trung bình'
+        else:
+            return 'Yếu'
+            
+    df['Xep_loai'] = df['Tong_ket'].apply(xep_loai)
+    return df
 
+df = load_data()
 
+st.subheader("Bảng điểm chi tiết 10 sinh viên")
+st.dataframe(df, use_container_width=True)
 
+st.write("---")
+st.subheader("Thống kê chung của lớp")
+dtb_lop = round(df['Tong_ket'].mean(), 2)
+sv_max = df.loc[df['Tong_ket'].idxmax()]
+sv_min = df.loc[df['Tong_ket'].idxmin()]
+so_sv_dat = (df['Tong_ket'] >= 5.0).sum()
 
+col1, col2, col3, col4 = st.columns(4)
+col1.metric("Điểm TB cả lớp", f"{dtb_lop}")
+col2.metric("Điểm cao nhất", f"{sv_max['Ho_ten']}", f"{sv_max['Tong_ket']} điểm")
+col3.metric("Điểm thấp nhất", f"{sv_min['Ho_ten']}", f"{sv_min['Tong_ket']} điểm")
+col4.metric("Số SV đạt (>=5.0)", f"{so_sv_dat}/{len(df)}")
+
+st.write("---")
+st.subheader("Tra cứu điểm sinh viên")
+selected_sv = st.selectbox("Chọn tên sinh viên:", df['Ho_ten'].tolist())
+
+if selected_sv:
+    sv_info = df[df['Ho_ten'] == selected_sv].iloc[0]
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric("Chuyên cần", f"{sv_info['Chuyen_can']}")
+    c2.metric("Giữa kỳ", f"{sv_info['Giua_ky']}")
+    c3.metric("Cuối kỳ", f"{sv_info['Cuoi_ky']}")
+    c4.metric("Điểm tổng kết", f"{sv_info['Tong_ket']}")
+    c5.metric("Xếp loại", f"{sv_info['Xep_loai']}")
+
+st.write("---")
+st.subheader("Biểu đồ điểm tổng kết của 10 sinh viên")
+fig, ax = plt.subplots(figsize=(10, 5))
+bars = ax.bar(df["Ho_ten"], df["Tong_ket"], color='#4C92C3', edgecolor='black')
+
+for bar in bars:
+    yval = bar.get_height()
+    ax.text(bar.get_x() + bar.get_width()/2.0, yval + 0.1, f'{yval}', ha='center', va='bottom', fontsize=9)
+
+ax.set_title("Biểu đồ Điểm Tổng Kết", fontsize=14, fontweight='bold', pad=15)
+ax.set_xlabel("Họ và Tên Sinh Viên", fontsize=11)
+ax.set_ylabel("Điểm Tổng Kết", fontsize=11)
+ax.set_ylim(0, 10.5)
+ax.grid(axis='y', linestyle='--', alpha=0.7)
+st.pyplot(fig)
+st.write("---")
+st.caption("Ứng dụng được tạo bởi: Nguyễn Thị Thanh Trúc - MSSV: 082308002069")
